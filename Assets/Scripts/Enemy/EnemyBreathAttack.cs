@@ -56,6 +56,8 @@ public class EnemyBreathAttack : MonoBehaviour, IEnemyAttack
         IsBusy = true;
         Vector3 to = player.position - transform.position; to.y = 0f;
         if (to.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(to.normalized, Vector3.up);
+        if (TryGetComponent(out EnemyAnimationDriver driver)) driver.PlayAttack();
+        Sfx.Play("sfx_ghost_attack_warn", 0.4f);
         for (float t = 0f; t < telegraph; t += Time.deltaTime)   // 입 안에 불이 차오름
         {
             if (health.IsDead) { Finish(); yield break; }

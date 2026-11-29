@@ -58,6 +58,8 @@ public class EnemyGrabAttack : MonoBehaviour, IEnemyAttack
     {
         IsBusy = true;
         Face();
+        if (TryGetComponent(out EnemyAnimationDriver driver)) driver.PlayAttack();
+        Sfx.Play("sfx_ghost_attack_warn", 0.4f);
         for (float t = 0f; t < telegraph; t += Time.deltaTime)   // 팔을 뻗으며 달아오름
         {
             if (health.IsDead) { Finish(); yield break; }

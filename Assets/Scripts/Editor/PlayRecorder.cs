@@ -14,8 +14,12 @@ public static class PlayRecorder
 
     private static string OutputDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Desktop), "원귀록_발표준비", "04_플레이영상");
 
+    internal static bool IsRecording => controller != null && controller.IsRecording();
+
     [MenuItem("Wongwirok/플레이 녹화 시작·정지 _F10")]
-    private static void Toggle()
+    private static void ToggleMenu() => Toggle();
+
+    internal static void Toggle(string fileName = "play")
     {
         if (controller != null && controller.IsRecording())
         {
@@ -41,7 +45,7 @@ public static class PlayRecorder
         };
         movie.CaptureAudio = true;
         movie.ImageInputSettings = new GameViewInputSettings { OutputWidth = 1920, OutputHeight = 1080 };
-        movie.OutputFile = Path.Combine(OutputDir, "play_" + DateTime.Now.ToString("MMdd_HHmmss"));
+        movie.OutputFile = Path.Combine(OutputDir, fileName + "_" + DateTime.Now.ToString("MMdd_HHmmss"));
 
         var settings = ScriptableObject.CreateInstance<RecorderControllerSettings>();
         settings.AddRecorderSettings(movie);
@@ -60,7 +64,7 @@ public static class PlayRecorder
     {
         EditorApplication.playModeStateChanged += state =>
         {
-            if (state == PlayModeStateChange.ExitingPlayMode && controller != null && controller.IsRecording())
+            if (state == PlayModeStateChange.ExitingPlayMode && IsRecording)
                 Toggle();
         };
     }

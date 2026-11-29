@@ -9,6 +9,7 @@ public static class AutoPilotMenu
 
     [MenuItem("Wongwirok/자동 촬영/1 타이틀 · 마을")] private static void ShotVillage() => Launch("village", "Assets/Scenes/Title.unity", false, 0);
     [MenuItem("Wongwirok/자동 촬영/2 연못 진입 · 전투 · 보스")] private static void ShotPond() => Launch("pond", "Assets/Scenes/HumanWorld_01.unity", false, 1);
+    [MenuItem("Wongwirok/자동 촬영/2b 연못 전투만 (점검용)")] private static void ShotPondFight() => Launch("pondfight", "Assets/Scenes/BossMap_01.unity", false, 1);
     [MenuItem("Wongwirok/자동 촬영/3 궁궐 · 13궁녀")] private static void ShotPalace() => Launch("palace", "Assets/Scenes/BossMap_02.unity", true, 2);
 
     private static void Launch(string scenario, string scene, bool stage1Cleared, int storyHeard)
@@ -27,7 +28,7 @@ public static class AutoPilotMenu
     [InitializeOnLoadMethod]
     private static void Hook()
     {
-        AutoPilot.BeginRecording = name => PlayRecorder.Toggle(name);
+        AutoPilot.BeginRecording = name => PlayRecorder.Toggle(name == "village" ? "1_타이틀_마을" : name == "pond" ? "2_연못" : name == "pondfight" ? "점검_연못전투" : "3_궁궐");
         AutoPilot.Finish = () =>
         {
             if (PlayRecorder.IsRecording) PlayRecorder.Toggle();

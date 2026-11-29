@@ -50,7 +50,7 @@ public class AutoPilot : MonoBehaviour
 
         yield return null;
         BeginRecording?.Invoke(scenario);
-        yield return scenario == "village" ? Village() : scenario == "pond" ? Pond() : Palace();
+        yield return scenario == "village" ? Village() : scenario == "pond" ? Pond() : scenario == "pondfight" ? PondFight() : Palace();
         hold.Clear();
         yield return new WaitForSeconds(1f);
         Finish?.Invoke();
@@ -72,7 +72,9 @@ public class AutoPilot : MonoBehaviour
         yield return new WaitUntil(() => SceneManager.GetActiveScene().name.StartsWith("HumanWorld") && Player != null);
         yield return new WaitForSeconds(2.5f);
         // 양기귀 이야기: 한 장씩 읽을 시간을 두고 넘김
-        for (int i = 0; i < 8 && DialogOpen; i++) { yield return new WaitForSeconds(2.8f); Tap(Key.E); }
+        for (int i = 0; i < 5 && DialogOpen; i++) { yield return new WaitForSeconds(2.8f); Tap(Key.E); }
+        yield return new WaitForSeconds(0.5f);
+        if (DialogOpen) Tap(Key.Escape);          // 이야기 뒤에 거래 창이 남으면 닫음
         yield return new WaitForSeconds(1f);
         // 조작 안내 따라 하기: 이동 → 공격 → 패링 → 구르기
         hold.Add(Key.W); yield return new WaitForSeconds(2.5f); hold.Remove(Key.W);
@@ -91,7 +93,7 @@ public class AutoPilot : MonoBehaviour
         yield return new WaitUntil(() => Player != null);
         var tree = FindAnyObjectByType<RopeTieTree>();
         var tie = (Transform)typeof(RopeTieTree).GetField("tiePoint", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(tree);
-        Teleport(tie.position + new Vector3(0.6f, 0f, -6f), 0f);
+        Teleport(tie.position + new Vector3(6f, 0f, 0.5f), 270f);   // 동쪽에서 다가감 (남쪽에선 버드나무가 카메라를 가림)
         yield return new WaitForSeconds(1.5f);
         yield return MoveTo(tie.position, 1.8f, false, 6f);
         yield return new WaitForSeconds(0.4f);
@@ -101,6 +103,12 @@ public class AutoPilot : MonoBehaviour
         yield return MoveTo(deep, 0.5f, false, 12f, () => WorldTransition.IsRunning);
         hold.Clear();
         yield return new WaitUntil(() => SceneManager.GetActiveScene().name == "BossMap_01" && !WorldTransition.IsRunning);
+        yield return PondFight();
+    }
+
+    private IEnumerator PondFight()
+    {
+        yield return new WaitUntil(() => Player != null);
         yield return new WaitForSeconds(1.5f);
         var boss = FindAnyObjectByType<PondGhostBoss>(FindObjectsInactive.Include);
         var bossHealth = boss.GetComponent<EnemyHealth>();
@@ -165,9 +173,31 @@ public class AutoPilot : MonoBehaviour
         hold.Remove(Key.W); hold.Remove(Key.LeftShift);
     }
 
-    private IEnumerator Fight(System.Func<bool> done, float timeout)
+    // 카메라는 viewYaw 로 고정(기둥에 덜 가림)하고, 원하는 방향을 W·A·S·D 조합으로 걸음
+    private void MoveDir(Vector3 dir, float viewYaw)
     {
-        camYaw = ThirdPersonCamera.Instance != null ? ThirdPersonCamera.Instance.transform.eulerAngles.y : 0f;
+        Vector3 local = Quaternion.Euler(0f, -viewYaw, 0f) * dir.normalized;
+        if (local.z > 0.38f) hold.Add(Key.W);
+        if (local.z < -0.38f) hold.Add(Key.S);
+        if (local.x > 0.38f) hold.Add(Key.D);
+        if (local.x < -0.38f) hold.Add(Key.A);
+    }
+
+    // shortcut: 촬영 시간을 줄이려고 적 체력만 줄임 (영상 전용, 실제 게임 밸런스는 그대로)
+    private static void ScaleEnemyHealth(float k)
+    {
+        var max = typeof(EnemyHealth).GetField("maxHealth", BindingFlags.NonPublic | BindingFlags.Instance);
+        var cur = typeof(EnemyHealth).GetField("currentHealth", BindingFlags.NonPublic | BindingFlags.Instance);
+        foreach (var e in FindObjectsByType<EnemyHealth>(FindObjectsInactive.Include))
+        {
+            max.SetValue(e, e.MaxHealth * k);
+            cur.SetValue(e, e.CurrentHealth * k);
+        }
+    }
+
+    private IEnumerator Fight(System.Func<bool> done, float timeout, float viewYaw = 0f)
+    {
+        ScaleEnemyHealth(0.35f);
         float nextClick = 0f, lastDodge = -9f, lastParry = -9f, nextShowRoll = 6f, nextCharge = 10f;
         var wasActive = new HashSet<EnemyAttack>();
         for (float t = 0f; t < timeout && !done(); t += Time.deltaTime)
@@ -176,6 +206,7 @@ public class AutoPilot : MonoBehaviour
             if (player == null) { yield return null; continue; }
             hold.Clear();
             KeepAlive(player);
+            ThirdPersonCamera.Instance?.SetYaw(viewYaw);
             Vector3 pp = player.transform.position;
 
             // 보스 예고(머리카락 선 · 물기둥 표시)가 뜨면 옆으로 구름
@@ -202,7 +233,8 @@ public class AutoPilot : MonoBehaviour
             wasActive = new HashSet<EnemyAttack>(FindObjectsByType<EnemyAttack>().Where(a => a.IsAttackActive));
 
             // 잡기 · 불길처럼 패링이 안 되는 공격은 굴러서 피함
-            bool unparryable = enemies.Any(e => e.GetComponent<EnemyAttack>() == null && e.GetComponent<IEnemyAttack>() is IEnemyAttack ia && ia.IsBusy && Flat(e.transform.position, pp) < 3f);
+            // (원거리 도깨비불은 제외: 피하면 다시 멀어져서 영영 못 잡음)
+            bool unparryable = enemies.Any(e => (e.GetComponent<EnemyGrabAttack>() || e.GetComponent<EnemyBreathAttack>()) && e.GetComponent<IEnemyAttack>().IsBusy && Flat(e.transform.position, pp) < 3f);
             if (unparryable && Time.time - lastDodge > 1.5f)
             {
                 lastDodge = Time.time; hold.Add(Key.S); Tap(Key.C);
@@ -214,13 +246,15 @@ public class AutoPilot : MonoBehaviour
             var col = target.GetComponent<Collider>();
             float reach = 1.4f + Mathf.Max(col.bounds.extents.x, col.bounds.extents.z);
             float dist = Flat(col.bounds.center, pp);
-            Steer(col.bounds.center, 360f);
+            Vector3 to = col.bounds.center - pp; to.y = 0f;
 
             if (dist > reach)
             {
-                hold.Add(Key.W);
+                MoveDir(to, viewYaw);
                 if (dist > 7f) hold.Add(Key.LeftShift);
             }
+            else if (Vector3.Angle(player.transform.forward, to) > 30f && !player.GetComponent<PlayerAttack>().IsAttacking)
+                MoveDir(to, viewYaw);                // 베기 전에 몸을 적 쪽으로 돌림
             else if (!threatened && Time.time >= nextClick)
             {
                 if (Time.time > nextCharge)          // 가끔 차지 베기

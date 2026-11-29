@@ -157,6 +157,7 @@ public class EnemyAttack : MonoBehaviour, IEnemyAttack
             StartTelegraphEffect(telegraphHand);
         else
             SetColor(telegraphColor);
+        Sfx.Play("sfx_ghost_attack_warn", 0.4f);
         yield return new WaitForSeconds(telegraphDuration);
         StopTelegraphEffect();
 
@@ -180,6 +181,7 @@ public class EnemyAttack : MonoBehaviour, IEnemyAttack
             }
 
             IsAttackActive = true;
+            Sfx.Play("sfx_ghost_claw", 0.6f);
             if (slashMaterial != null)
                 StartCoroutine(SlashRoutine());
             yield return new WaitForSeconds(activeDuration);

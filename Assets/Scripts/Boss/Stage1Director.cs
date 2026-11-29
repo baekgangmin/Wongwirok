@@ -64,6 +64,11 @@ public class Stage1Director : MonoBehaviour
 
         bossTriggered = true;
         Debug.Log("Wongwirok: 잡몹을 모두 처치함 - 연못 귀신이 호수 중앙에서 떠오릅니다");
+        Sfx.Play("sfx_boss_pond_rise");
+        Bgm.Play("bgm_boss");
+        var bossHealth = boss.GetComponent<EnemyHealth>();
+        if (bossHealth != null)
+            bossHealth.OnDeath += () => { Sfx.Play("sfx_boss_death"); Bgm.Play("bgm_spirit_world"); };
 
         if (bossHealthBar != null)
             bossHealthBar.gameObject.SetActive(true);

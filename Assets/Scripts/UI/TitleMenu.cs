@@ -94,8 +94,8 @@ public class TitleMenu : MonoBehaviour
         var kb = Keyboard.current;
         if (kb != null)
         {
-            if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) { selected = (selected + 1) % Items.Length; Paint(); }
-            if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) { selected = (selected + Items.Length - 1) % Items.Length; Paint(); }
+            if (kb.downArrowKey.wasPressedThisFrame || kb.sKey.wasPressedThisFrame) Select((selected + 1) % Items.Length);
+            if (kb.upArrowKey.wasPressedThisFrame || kb.wKey.wasPressedThisFrame) Select((selected + Items.Length - 1) % Items.Length);
             if (kb.enterKey.wasPressedThisFrame || kb.spaceKey.wasPressedThisFrame || kb.eKey.wasPressedThisFrame) Choose(selected);
         }
         var mouse = Mouse.current;
@@ -104,9 +104,17 @@ public class TitleMenu : MonoBehaviour
         for (int i = 0; i < rows.Length; i++)
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(rows[i], p, null)) continue;
-            if (selected != i) { selected = i; Paint(); }
+            Select(i);
             if (mouse.leftButton.wasPressedThisFrame) Choose(i);
         }
+    }
+
+    private void Select(int i)
+    {
+        if (selected == i) return;
+        selected = i;
+        Paint();
+        Sfx.Play("sfx_ui_select", 0.6f);
     }
 
     // 고른 줄은 종이색 붓 획이 진해지고 글자가 핏빛
@@ -123,6 +131,7 @@ public class TitleMenu : MonoBehaviour
 
     private void Choose(int i)
     {
+        Sfx.Play("sfx_ui_select");
         if (i == 2)
         {
 #if UNITY_EDITOR

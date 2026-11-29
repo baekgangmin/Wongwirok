@@ -59,6 +59,7 @@ public class Stage2Director : MonoBehaviour
     {
         busy = true;
         yield return new WaitForSeconds(waveGap);
+        Bgm.Play("bgm_boss");   // 13궁녀가 덤벼들면 보스전 곡
         SetEngaged(wave, true);
         current = wave;
         busy = false;
@@ -69,6 +70,7 @@ public class Stage2Director : MonoBehaviour
         busy = true;
         current = null;
         GameProgress.Stage2Cleared = true;
+        Bgm.Play("bgm_spirit_world");
         if (ropeReturn != null) ropeReturn.Unlock();
         yield break;
     }

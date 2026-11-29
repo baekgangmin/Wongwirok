@@ -51,6 +51,7 @@ public class WorldTransition : MonoBehaviour
         t.riseOnArrival = riseOnArrival;
         t.drown = drown;
         t.BuildOverlay();
+        Sfx.Play(targetScene.StartsWith("BossMap") ? "sfx_world_enter" : "sfx_world_return");
         t.StartCoroutine(t.Run());
     }
 

@@ -351,6 +351,7 @@ public class PondGhostBoss : MonoBehaviour
                 teleMat.SetFloat("_Fill", t / hairTelegraphDuration);
             yield return null;
         }
+        Sfx.Play("sfx_boss_hair_attack");
 
         // 2) 머리카락 다발 (가는 띠 3개를 살짝 어긋나게)
         // 보스 등 뒤에서 돋아나 머리 위로 크게 넘어온 뒤 바닥에 내리꽂힌다 (전갈 꼬리처럼).
@@ -566,6 +567,7 @@ public class PondGhostBoss : MonoBehaviour
         bool trapped = Vector2.Distance(playerFlat, targetFlat) <= pillarRadius && !playerInvulnerable && playerMovement != null;
 
         WaterPillarVisual pillar = CreatePillarEffect(targetPoint, trapped ? pillarRiseHeight + 3f : 3.5f);
+        Sfx.Play("sfx_boss_water_pillar");
 
         if (!trapped)
         {

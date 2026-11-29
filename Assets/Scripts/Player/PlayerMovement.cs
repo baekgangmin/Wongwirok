@@ -265,6 +265,7 @@ public class PlayerMovement : MonoBehaviour
     {
         IsDodging = true;
         IsInvulnerable = true;
+        Sfx.Play("sfx_roll", 0.8f);
         transform.rotation = Quaternion.LookRotation(direction, Vector3.up);
         if (animator != null)
             animator.SetTrigger(animTrigger);

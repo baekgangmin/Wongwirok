@@ -107,6 +107,7 @@ public class PlayerParry : MonoBehaviour
     private void PlaySuccess(Vector3 enemyCenter)
     {
         LastParrySuccessTime = Time.time;
+        Sfx.Play("sfx_parry");
         // 불꽃: 칼날 가운데 (없으면 몸 앞 가슴 높이)
         Vector3 point = transform.position + transform.forward * 0.7f + Vector3.up * 1.2f;
         if (slashTrail != null && slashTrail.TryGetBladeMidPoint(out Vector3 blade))

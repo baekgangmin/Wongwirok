@@ -26,6 +26,7 @@ public class PlayerHealth : MonoBehaviour, IHealth
 
         currentHealth -= amount;
         OnDamaged?.Invoke(amount);
+        Sfx.Play(currentHealth <= 0f ? "sfx_player_death" : "sfx_player_hurt");
 
         if (currentHealth <= 0f)
         {

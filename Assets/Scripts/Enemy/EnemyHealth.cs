@@ -40,6 +40,7 @@ public class EnemyHealth : MonoBehaviour, IHealth
                 GameProgress.AddYanggi(gain);
             }
             SpawnDeathInk();
+            Sfx.Play("sfx_ghost_death", 0.8f);
             OnDeath?.Invoke();
         }
     }

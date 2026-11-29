@@ -479,6 +479,8 @@ public class PlayerAttack : MonoBehaviour
             lungeDone = 0f;
             if (weaponSwing != null)
                 weaponSwing.PlaySwing();
+            bool heavy = IsSpecialStep(step) || step == comboHits.Length - 1;
+            Sfx.Play(heavy ? "sfx_sword_swing_heavy" : "sfx_sword_swing", 0.7f);
         }
         else if (currentStep >= 0)
         {
@@ -583,6 +585,8 @@ public class PlayerAttack : MonoBehaviour
             enemyHealth.TakeDamage(damage);
             SpawnHitEffect(hit, attackPoint, effectScale, colorOverride);
         }
+        if (hitThisSwing.Count > 0)
+            Sfx.Play("sfx_sword_hit");
         return hitThisSwing.Count;
     }
 

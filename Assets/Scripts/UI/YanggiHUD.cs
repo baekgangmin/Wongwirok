@@ -157,6 +157,7 @@ public class YanggiHUD : MonoBehaviour
         held = Mathf.Max(0, held - share);
         Refresh(GameProgress.Yanggi);
         valueText.rectTransform.localScale = Vector3.one * 1.15f;   // 닿을 때 숫자가 톡 튐
+        Sfx.Play("sfx_yanggi_gain", 0.35f);
     }
 
     private void Update()

@@ -56,7 +56,7 @@
 
 | 비포 | 애프터 |
 |---|---|
-| ![비포 연못](Docs/images/before_pond.jpg) | ![애프터 연못](Docs/images/pond.jpg) |
+| ![비포 물기둥 공격](Docs/images/before_pond.jpg) | ![애프터 물기둥 공격](Docs/images/after_pond_attack.jpg) |
 | ![비포 주인공](Docs/images/before_hero.jpg) | ![애프터 주인공](Docs/images/after_hero.jpg) |
 
 ## 조작법

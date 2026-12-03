@@ -7,6 +7,7 @@ public static class AutoPilotMenu
 {
     private const string ScenarioKey = "AutoPilot.Scenario";
 
+    [MenuItem("Wongwirok/자동 촬영/0 처음부터 끝까지 (한 번에)")] private static void ShotFull() => Launch("full", "Assets/Scenes/Title.unity", false, 0);
     [MenuItem("Wongwirok/자동 촬영/1 타이틀 · 마을")] private static void ShotVillage() => Launch("village", "Assets/Scenes/Title.unity", false, 0);
     [MenuItem("Wongwirok/자동 촬영/2 연못 진입 · 전투 · 보스")] private static void ShotPond() => Launch("pond", "Assets/Scenes/HumanWorld_01.unity", false, 1);
     [MenuItem("Wongwirok/자동 촬영/2b 연못 전투만 (점검용)")] private static void ShotPondFight() => Launch("pondfight", "Assets/Scenes/BossMap_01.unity", false, 1);
@@ -28,7 +29,7 @@ public static class AutoPilotMenu
     [InitializeOnLoadMethod]
     private static void Hook()
     {
-        AutoPilot.BeginRecording = name => PlayRecorder.Toggle(name == "village" ? "1_타이틀_마을" : name == "pond" ? "2_연못" : name == "pondfight" ? "점검_연못전투" : "3_궁궐");
+        AutoPilot.BeginRecording = name => PlayRecorder.Toggle(name == "full" ? "0_전체플레이" : name == "village" ? "1_타이틀_마을" : name == "pond" ? "2_연못" : name == "pondfight" ? "점검_연못전투" : "3_궁궐");
         AutoPilot.Finish = () =>
         {
             if (PlayRecorder.IsRecording) PlayRecorder.Toggle();

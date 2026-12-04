@@ -22,7 +22,7 @@ public class PlayerFootstepAudio : MonoBehaviour
 
         AudioClip clip = footstepClips[Random.Range(0, footstepClips.Length)];
         if (clip != null)
-            AudioSource.PlayClipAtPoint(clip, transform.position, volume);
+            AudioSource.PlayClipAtPoint(clip, transform.position, volume * PauseMenu.SfxVolume);
     }
 
     private void OnLand(AnimationEvent animationEvent)
@@ -32,6 +32,6 @@ public class PlayerFootstepAudio : MonoBehaviour
         if (animationEvent.animatorClipInfo.weight < MinClipWeight)
             return;
 
-        AudioSource.PlayClipAtPoint(landClip, transform.position, volume);
+        AudioSource.PlayClipAtPoint(landClip, transform.position, volume * PauseMenu.SfxVolume);
     }
 }

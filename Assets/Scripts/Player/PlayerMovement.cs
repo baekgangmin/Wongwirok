@@ -186,6 +186,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.Paused) return;
         dodgeCooldownTimer -= Time.deltaTime;
 
         if (slowTimer > 0f)

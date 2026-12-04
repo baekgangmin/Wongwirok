@@ -21,7 +21,7 @@ public static class Sfx
             source = go.AddComponent<AudioSource>();
             source.playOnAwake = false;
         }
-        source.PlayOneShot(clip, volume);
+        source.PlayOneShot(clip, volume * PauseMenu.SfxVolume);
     }
 
     public static AudioClip Load(string name)
@@ -35,8 +35,9 @@ public static class Sfx
 // 배경음악: 씬 이름으로 곡을 고르고, 보스전처럼 바꿀 땐 Bgm.Play 로 부름. 곡이 바뀌면 1초 동안 겹쳐 바뀜
 public class Bgm : MonoBehaviour
 {
-    private const float Volume = 0.35f;
+    private const float BaseVolume = 0.35f;
     private const float FadeTime = 1f;
+    private static float Volume => BaseVolume * PauseMenu.BgmVolume;   // 옵션 창의 배경 음악 크기 반영
 
     private static Bgm instance;
     private AudioSource source;
@@ -72,12 +73,19 @@ public class Bgm : MonoBehaviour
             instance.source = go.AddComponent<AudioSource>();
             instance.source.loop = true;
             instance.source.playOnAwake = false;
+            instance.source.ignoreListenerPause = true;   // 옵션 창이 열려 효과음이 멈춰도 음악은 계속
         }
         if (instance.current == name)
             return;
         instance.current = name;
         instance.StopAllCoroutines();
         instance.StartCoroutine(instance.Switch(Sfx.Load(name)));
+    }
+
+    // 옵션 창에서 배경 음악 크기를 바꾸면 바로 적용 (곡이 바뀌는 중이면 그 끝에 적용됨)
+    public static void ApplyVolume()
+    {
+        if (instance != null && instance.source.isPlaying) instance.source.volume = Volume;
     }
 
     private IEnumerator Switch(AudioClip clip)

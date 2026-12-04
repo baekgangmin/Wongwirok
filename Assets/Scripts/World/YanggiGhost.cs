@@ -18,6 +18,7 @@ public class YanggiGhost : MonoBehaviour
     private GameObject panel;
     private Text lineText, offerText, keysText;
     private bool open, busy;
+    public bool IsOpen => open;   // 옵션 창: 대화 중 Esc 는 대화를 닫는 데만 씀
     private Transform visual;
     private Vector3 visualBase;
 

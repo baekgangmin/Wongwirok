@@ -52,6 +52,7 @@ public class PlayerParry : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.Paused) return;
         cooldownTimer -= Time.deltaTime;
         parryTimer -= Time.deltaTime;
         poseTimer -= Time.deltaTime;

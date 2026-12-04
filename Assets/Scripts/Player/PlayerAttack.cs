@@ -183,6 +183,7 @@ public class PlayerAttack : MonoBehaviour
 
     private void Update()
     {
+        if (PauseMenu.Paused) return;
         cooldownTimer -= Time.deltaTime;
 
         Mouse mouse = Mouse.current;

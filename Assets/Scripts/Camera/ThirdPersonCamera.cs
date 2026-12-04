@@ -52,19 +52,10 @@ public class ThirdPersonCamera : MonoBehaviour
             yaw = target.eulerAngles.y;
     }
 
-    private void Update()
-    {
-        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            bool isLocked = Cursor.lockState == CursorLockMode.Locked;
-            Cursor.lockState = isLocked ? CursorLockMode.None : CursorLockMode.Locked;
-            Cursor.visible = isLocked;
-        }
-    }
-
+    // Esc 는 옵션 창(PauseMenu)이 받아서 커서를 풀고 잠금
     private void LateUpdate()
     {
-        if (target == null)
+        if (target == null || PauseMenu.Paused)
             return;
 
         Vector2 lookDelta = ReadLookInput();

@@ -9,7 +9,8 @@ using UnityEngine.UI;
 [DefaultExecutionOrder(-50)]   // 양기귀 대화창이 Esc 로 닫히는 같은 프레임에 이 창이 열리지 않게 먼저 확인
 public class PauseMenu : MonoBehaviour
 {
-    public static bool Paused { get; private set; }
+    public static bool Paused => open || MapView.IsOpen;   // 지도가 펼쳐진 동안에도 플레이어 입력을 멈춤
+    private static bool open;
     public static float BgmVolume => PlayerPrefs.GetFloat(KeyBgm, 1f);
     public static float SfxVolume => PlayerPrefs.GetFloat(KeySfx, 1f);
 
@@ -88,7 +89,8 @@ public class PauseMenu : MonoBehaviour
     private void Update()
     {
         var kb = Keyboard.current;
-        if (!Paused)
+        if (MapView.IsOpen) return;   // 지도가 Esc 를 받아 닫음
+        if (!open)
         {
             if (kb == null || !kb.escapeKey.wasPressedThisFrame || SceneManager.GetActiveScene().name == "Title" || WorldTransition.IsRunning)
                 return;
@@ -125,7 +127,7 @@ public class PauseMenu : MonoBehaviour
 
     private void Open()
     {
-        Paused = true;
+        open = true;
         canvas.enabled = true;
         AudioListener.pause = true;   // 효과음은 멈추고 배경 음악만 계속 (Bgm 은 ignoreListenerPause)
         Cursor.lockState = CursorLockMode.None;
@@ -137,7 +139,7 @@ public class PauseMenu : MonoBehaviour
 
     private void Resume()
     {
-        Paused = false;
+        open = false;
         canvas.enabled = false;
         Time.timeScale = 1f;
         AudioListener.pause = false;

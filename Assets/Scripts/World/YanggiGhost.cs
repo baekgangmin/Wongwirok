@@ -50,7 +50,7 @@ public class YanggiGhost : MonoBehaviour
     private float arriveTime;
 
     private static int Chapter => GameProgress.Stage2Cleared ? 2 : GameProgress.Stage1Cleared ? 1 : 0;
-    private static bool StoryPending => GameProgress.StoryHeard <= Chapter;
+    public static bool StoryPending => GameProgress.StoryHeard <= Chapter;
 
     private void Start()
     {

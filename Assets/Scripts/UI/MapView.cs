@@ -49,7 +49,7 @@ public class MapView : MonoBehaviour
 
         var brush = Resources.Load<Font>("Fonts/EastSeaDokdo-Regular");
         var hand = Resources.Load<Font>("Fonts/KirangHaerang-Regular");
-        NewText(panel, brush, 90, "지도", new Vector2(-390, 410), new Vector2(240, 110), Ink);
+        NewText(panel, brush, 100, "궁궐 지도", new Vector2(300, 390), new Vector2(380, 120), Ink);
 
         var tex = Resources.Load<Texture2D>("UI/Map_HumanWorld");
         var raw = new GameObject("Map", typeof(RectTransform), typeof(RawImage)).GetComponent<RawImage>();
@@ -58,7 +58,32 @@ public class MapView : MonoBehaviour
         raw.raycastTarget = false;
         map = raw.rectTransform;
         map.anchoredPosition = new Vector2(-120, -10);
-        map.sizeDelta = new Vector2(450, 825);   // 그림 비율(576:1056) 그대로
+        map.sizeDelta = new Vector2(450, 825);   // 그림 비율(180m:330m) 그대로
+
+        // 두루마리: 지도 위아래에 나무 막대
+        var wood = new Color(0.30f, 0.18f, 0.10f, 1f);
+        foreach (float y in new[] { 430f, -430f })
+        {
+            var rod = NewImage(map, "Rod", wood).rectTransform;
+            rod.anchoredPosition = new Vector2(0, y);
+            rod.sizeDelta = new Vector2(500, 22);
+            foreach (float x in new[] { -258f, 258f })
+            {
+                var knob = NewImage(rod, "Knob", new Color(0.18f, 0.10f, 0.06f, 1f)).rectTransform;
+                knob.anchoredPosition = new Vector2(x, 0);
+                knob.sizeDelta = new Vector2(22, 34);
+            }
+        }
+
+        // 장소 이름 (월드 좌표에 붙임)
+        Label(brush, "연못", new Vector3(-2f, 0f, 45f), 44);
+        Label(brush, "정자", new Vector3(16f, 0f, 96f), 32);
+        Label(brush, "궁궐", new Vector3(-50f, 0f, -45f), 44);
+        Label(brush, "정전", new Vector3(0f, 0f, -96f), 32);
+        Label(brush, "대비전", new Vector3(50f, 0f, -48f), 32);
+        Label(brush, "정문", new Vector3(0f, 0f, -196f), 32);
+        var north = NewText(map, brush, 40, "북\n↑", Vector2.zero, new Vector2(60, 90), Blood).rectTransform;
+        north.anchoredPosition = new Vector2(195, 370);
 
         var ring = MakeRing();
         goal = NewImage(map, "Goal", Blood).rectTransform;
@@ -141,6 +166,13 @@ public class MapView : MonoBehaviour
         }
         what = "양기귀에게 들러\n양기로 나뭇가지를 바꾸자";
         return ghost != null ? ghost.transform : null;
+    }
+
+    private void Label(Font font, string s, Vector3 world, int size)
+    {
+        var t = NewText(map, font, size, s, Vector2.zero, new Vector2(160, size * 1.3f), Ink);
+        t.gameObject.AddComponent<Outline>().effectColor = new Color(0.95f, 0.92f, 0.84f, 0.9f);   // 지도 무늬 위에서도 읽히게
+        Place(t.rectTransform, world);
     }
 
     private void Place(RectTransform marker, Vector3 world)
